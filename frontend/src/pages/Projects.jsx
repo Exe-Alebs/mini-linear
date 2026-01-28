@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import api from '../services/api';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import api from "../services/api";
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const [newProjectName, setNewProjectName] = useState('');
+  const [newProjectName, setNewProjectName] = useState("");
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -20,7 +20,7 @@ export default function Projects() {
     try {
       const data = await api.getProjects();
       setProjects(data);
-      setError('');
+      setError("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -32,7 +32,7 @@ export default function Projects() {
     e.preventDefault();
     try {
       await api.createProject(newProjectName);
-      setNewProjectName('');
+      setNewProjectName("");
       setShowModal(false);
       fetchProjects();
     } catch (err) {
@@ -40,80 +40,107 @@ export default function Projects() {
     }
   };
 
-  if (loading) return <div style={{ padding: '20px' }}>Loading...</div>;
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <div className="loading-spinner"></div>
+      </div>
+    );
+  }
 
   return (
-    <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px' }}>
-        <h1>Projects</h1>
+    <div className="container">
+      <div className="flex justify-between items-center mb-4">
         <div>
-          <button onClick={() => setShowModal(true)} style={{ marginRight: '10px', padding: '10px' }}>
-            New Project
+          <h1 style={{ margin: 0, fontSize: "28px" }}>Projects</h1>
+          <p className="text-secondary">
+            {projects.length} {projects.length === 1 ? "project" : "projects"}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn btn-primary"
+          >
+            + New Project
           </button>
-          <button onClick={logout} style={{ padding: '10px' }}>
+          <button onClick={logout} className="btn btn-secondary">
             Logout
           </button>
         </div>
       </div>
 
-      {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
 
       {projects.length === 0 ? (
-        <p>No projects yet. Create one to get started!</p>
+        <div style={{ textAlign: "center", padding: "60px 20px" }}>
+          <p style={{ fontSize: "16px", color: "#666", marginBottom: "16px" }}>
+            No projects yet. Create one to get started!
+          </p>
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn btn-primary"
+          >
+            Create Your First Project
+          </button>
+        </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gap: "20px",
+          }}
+        >
           {projects.map((project) => (
             <div
               key={project.id}
               onClick={() => navigate(`/projects/${project.id}`)}
-              style={{
-                border: '1px solid #ddd',
-                padding: '20px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-              }}
+              className="card"
+              style={{ cursor: "pointer" }}
             >
-              <h3>{project.name}</h3>
-              <p>{project._count.tasks} tasks</p>
-              <p>{project.members.length} members</p>
+              <h3 style={{ margin: "0 0 12px 0", fontSize: "18px" }}>
+                {project.name}
+              </h3>
+              <div className="flex gap-4 text-secondary">
+                <span>📋 {project._count?.tasks || 0} tasks</span>
+                <span>👥 {project.members?.length || 0} members</span>
+              </div>
             </div>
           ))}
         </div>
       )}
 
       {showModal && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '8px', width: '400px' }}>
-            <h2>Create New Project</h2>
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h2 style={{ margin: "0 0 20px 0" }}>Create New Project</h2>
             <form onSubmit={handleCreateProject}>
-              <input
-                type="text"
-                placeholder="Project name"
-                value={newProjectName}
-                onChange={(e) => setNewProjectName(e.target.value)}
-                required
-                style={{ width: '100%', padding: '10px', marginBottom: '15px' }}
-              />
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button type="submit" style={{ flex: 1, padding: '10px' }}>
-                  Create
+              <div className="form-group">
+                <label className="form-label">Project Name</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Enter project name"
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  required
+                  autoFocus
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                >
+                  Create Project
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  style={{ flex: 1, padding: '10px' }}
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
                 >
                   Cancel
                 </button>

@@ -1,248 +1,321 @@
-# Mini Linear - Project Management Application
+# Mini Linear - Project and Task Management Application
 
-Full-stack task management application built for Metcore Digital Technology technical assessment.
+A full-stack project and task management application built for the Metcore Digital Technology Senior Full-Stack Engineer Technical Assessment.
+
+## 📋 Overview
+
+Mini Linear is a collaborative project management tool that allows teams to create projects, manage tasks, and track progress. Built with a modern tech stack focusing on security, scalability, and maintainability.
 
 ## Tech Stack
 
-**Backend:**
-- Node.js + Express
-- PostgreSQL
-- Prisma ORM
-- JWT authentication
-- Zod validation
-- bcrypt password hashing
+### Backend
 
-**Frontend:**
-- React
-- React Router
-- Vite
+- **Runtime**: Node.js
+- **Framework**: Express.js
+- **Database**: PostgreSQL
+- **ORM**: Prisma
+- **Authentication**: JWT with refresh tokens
+- **Validation**: Zod
+- **Testing**: Jest + Supertest
+- **Documentation**: Swagger/OpenAPI
 
-## Features
+### Frontend
 
-- User authentication (register/login)
-- JWT-based authorization
-- Project creation and management
-- Project member management
-- Task creation, assignment, and status tracking
-- Task filtering by status
-- Real-time task updates
+- **Framework**: React 19
+- **Routing**: React Router v7
+- **Build Tool**: Vite
+- **State Management**: React Context API
+- **HTTP Client**: Native Fetch API
 
-## Setup Instructions
+## Quick Start
 
 ### Prerequisites
-- Node.js (v16+)
-- PostgreSQL (or use Docker Compose)
 
-### Quick Start with Docker
+- Node.js 18+ and npm
+- PostgreSQL 15+ (or use Docker)
+- Git
 
-1. Start PostgreSQL:
+### Option 1: Using Docker (Recommended)
+
+1. **Clone the repository**
+
+```bash
+git clone <repository-url>
+cd mini-linear
+```
+
+2. **Start PostgreSQL with Docker Compose**
+
 ```bash
 docker-compose up -d
 ```
 
-2. Install backend dependencies:
+3. **Setup Backend**
+
 ```bash
 cd backend
 npm install
-```
-
-3. Run database migrations:
-```bash
-npx prisma migrate dev --name init
+cp .env.example .env
 npx prisma generate
+npx prisma migrate dev
+npm run dev
 ```
 
-4. Start backend server:
-```bash
-npm start
-```
+4. **Setup Frontend** (in a new terminal)
 
-5. In a new terminal, install frontend dependencies:
 ```bash
 cd frontend
 npm install
-```
-
-6. Start frontend:
-```bash
 npm run dev
 ```
 
 The application will be available at:
+
 - Frontend: http://localhost:5173
-- Backend: http://localhost:3000
+- Backend API: http://localhost:3000
+- API Documentation: http://localhost:3000/api-docs
 
-### Manual PostgreSQL Setup
+### Option 2: Local PostgreSQL
 
-If not using Docker:
+If you have PostgreSQL installed locally, update the `DATABASE_URL` in `backend/.env`:
 
-1. Create PostgreSQL database:
-```sql
-CREATE DATABASE minilinear;
+```env
+DATABASE_URL="postgresql://YOUR_USER:YOUR_PASSWORD@localhost:5432/minilinear?schema=public"
 ```
 
-2. Update `backend/.env` with your database credentials:
-```
-DATABASE_URL="postgresql://username:password@localhost:5432/minilinear?schema=public"
-```
-
-3. Follow steps 2-6 from Quick Start section
+Then follow steps 3-4 from Option 1.
 
 ## Environment Variables
 
-Create `backend/.env`:
-```
+### Backend (`backend/.env`)
+
+```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/minilinear?schema=public"
 JWT_SECRET="your-secret-key-change-in-production"
-JWT_EXPIRES_IN="7d"
 PORT=3000
 ```
 
-## API Endpoints
+### Frontend
 
-### Authentication
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - Login user
-
-### Projects
-- `GET /projects` - List user's projects
-- `POST /projects` - Create new project
-- `POST /projects/:projectId/members` - Add member to project
-
-### Tasks
-- `GET /projects/:projectId/tasks` - List project tasks (with optional status filter)
-- `POST /projects/:projectId/tasks` - Create task
-- `PATCH /projects/:taskId` - Update task
-
-## Key Design Decisions
-
-### Security
-- **Password Hashing**: bcrypt with salt rounds for secure password storage
-- **JWT Authentication**: Access tokens with configurable expiry (7 days default)
-- **Authorization**: Middleware checks project membership before allowing access
-- **Input Validation**: Zod schemas validate all request bodies with clear error messages
-- **Token Storage**: Frontend uses localStorage (production would use httpOnly cookies with CSRF protection)
-
-### Data Model
-- **Normalized Schema**: Separate users, projects, project_members, and tasks tables
-- **Cascade Deletes**: Removing a project/user automatically cleans up related data
-- **Composite Indexes**: projectId + status for efficient task filtering
-- **UUID Primary Keys**: Better for distributed systems and prevents enumeration attacks
-
-### Architecture
-- **Centralized Error Handling**: Single middleware catches all errors and returns consistent format
-- **Async Handler Wrapper**: Eliminates repetitive try-catch blocks
-- **Repository Pattern**: Database access abstracted through Prisma client
-- **Validation Layer**: Zod schemas separate validation logic from route handlers
-
-### API Design
-- **RESTful Routes**: Standard HTTP methods and status codes
-- **Query Parameters**: Filtering and sorting via URL params (e.g., ?status=TODO&sort=desc)
-- **Nested Resources**: Tasks belong to projects (/projects/:id/tasks)
-- **Error Responses**: Consistent JSON format with descriptive messages
-
-## Trade-offs
-
-### Token Storage
-Current implementation uses localStorage for simplicity. Production should use:
-- httpOnly cookies to prevent XSS attacks
-- CSRF tokens to prevent cross-site request forgery
-- Refresh token rotation for better security
-
-### Authorization
-Basic role check (project membership). Could be enhanced with:
-- Granular permissions (owner, admin, member)
-- Task-level permissions (only assignee can update)
-- Audit logs for compliance
-
-### Performance
-Current implementation loads all data. Improvements needed:
-- Pagination for task lists (offset or cursor-based)
-- GraphQL or data loader to prevent N+1 queries
-- Redis caching for frequently accessed data
-- Connection pooling for database
-
-### Validation
-Zod provides runtime validation. Could add:
-- OpenAPI/Swagger documentation
-- Request rate limiting
-- File upload size limits
-- SQL injection protection (Prisma provides this)
-
-## What I Would Build Next
-
-### High Priority
-1. **Refresh Tokens**: Implement token refresh flow for better security
-2. **Password Reset**: Email-based password recovery
-3. **Task Comments**: Discussion threads on tasks
-4. **Real-time Updates**: WebSocket notifications for task changes
-5. **Pagination**: Handle large datasets efficiently
-6. **Testing**: Unit tests for auth, integration tests for API endpoints
-
-### Medium Priority
-7. **Task Priority**: High/Medium/Low priority levels
-8. **Due Dates**: Deadline tracking and reminders
-9. **File Attachments**: Upload files to tasks
-10. **Activity Log**: Audit trail of project changes
-11. **Search**: Full-text search across tasks
-12. **Bulk Operations**: Update multiple tasks at once
-
-### Nice to Have
-13. **Task Templates**: Predefined task structures
-14. **Keyboard Shortcuts**: Power-user navigation
-15. **Dark Mode**: User theme preference
-16. **Email Notifications**: Digest of task assignments
-17. **Analytics Dashboard**: Project velocity metrics
-18. **Export**: CSV/PDF project reports
-
-## Testing the Application
-
-1. Register a new user
-2. Create a project
-3. Add another user as project member (requires second registered account)
-4. Create tasks and assign them
-5. Filter tasks by status
-6. Update task status
+The frontend uses `http://localhost:3000` as the API URL by default. To change this, update `API_URL` in `frontend/src/services/api.js`.
 
 ## Project Structure
 
 ```
 mini-linear/
 ├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma          # Database schema
+│   │   └── migrations/            # Database migrations
 │   ├── src/
 │   │   ├── middleware/
-│   │   │   ├── auth.js
-│   │   │   ├── errorHandler.js
-│   │   │   └── validation.js
+│   │   │   ├── auth.js            # JWT authentication middleware
+│   │   │   ├── validation.js      # Zod validation schemas
+│   │   │   ├── errorHandler.js    # Centralized error handling
+│   │   │   └── rateLimit.js       # Rate limiting for auth endpoints
 │   │   ├── routes/
-│   │   │   ├── auth.js
-│   │   │   ├── projects.js
-│   │   │   └── tasks.js
-│   │   ├── db.js
-│   │   └── index.js
-│   ├── prisma/
-│   │   └── schema.prisma
-│   └── .env
+│   │   │   ├── auth.js            # Authentication endpoints
+│   │   │   ├── projects.js        # Project management endpoints
+│   │   │   └── tasks.js           # Task management endpoints
+│   │   ├── db.js                  # Prisma client instance
+│   │   ├── index.js               # Express app setup
+│   │   └── swagger.js             # OpenAPI/Swagger configuration
+│   ├── tests/
+│   │   ├── auth.test.js           # Authentication tests
+│   │   ├── tasks.test.js          # Task tests
+│   │   └── setup.js               # Test configuration
+│   └── package.json
 ├── frontend/
 │   ├── src/
 │   │   ├── contexts/
-│   │   │   └── AuthContext.jsx
+│   │   │   └── AuthContext.jsx    # Authentication state management
 │   │   ├── pages/
-│   │   │   ├── Login.jsx
-│   │   │   ├── Register.jsx
-│   │   │   ├── Projects.jsx
-│   │   │   └── ProjectDetail.jsx
+│   │   │   ├── Login.jsx          # Login page
+│   │   │   ├── Register.jsx       # Registration page
+│   │   │   ├── Projects.jsx       # Projects list page
+│   │   │   └── ProjectDetail.jsx  # Project tasks view
 │   │   ├── services/
-│   │   │   └── api.js
-│   │   └── App.jsx
+│   │   │   └── api.js             # API service with auto-refresh
+│   │   ├── App.jsx                # Main app component
+│   │   └── main.jsx               # App entry point
 │   └── package.json
-└── docker-compose.yml
+└── docker-compose.yml             # PostgreSQL container
 ```
 
-## Notes
+## API Endpoints
 
-- The application uses simple inline styles for UI (no CSS framework)
-- Error handling is comprehensive with appropriate HTTP status codes
-- Authorization checks ensure users can only access projects they belong to
-- All endpoints require authentication except register/login
-- Task status changes are immediate and reflected in the UI
+### Authentication
+
+- `POST /auth/register` - Register a new user
+- `POST /auth/login` - Login with email and password
+- `POST /auth/refresh` - Refresh access token
+- `POST /auth/logout` - Revoke refresh token
+
+### Projects
+
+- `POST /projects` - Create a new project
+- `GET /projects` - List user's projects
+- `POST /projects/:projectId/members` - Add member to project
+
+### Tasks
+
+- `POST /projects/:projectId/tasks` - Create a task
+- `GET /projects/:projectId/tasks` - List tasks (with filters)
+- `PATCH /projects/:taskId` - Update task status/details
+
+## Implemented Features
+
+### Core Requirements (All Implemented)
+
+- User registration with email and password
+- User login with JWT authentication
+- Secure password hashing with bcrypt
+- Create and list projects
+- Add members to projects by email
+- Create tasks within projects
+- Assign tasks to project members
+- Update task status (TODO, IN_PROGRESS, DONE)
+- Filter tasks by status
+- Sort tasks by creation date
+
+### Backend Excellence
+
+- Proper HTTP status codes throughout
+- Centralized error handling with custom AppError class
+- Input validation using Zod with detailed error messages
+- Authorization checks - project member verification
+- Refresh token implementation with token rotation
+- Rate limiting on authentication endpoints
+- Pagination for task lists
+- OpenAPI/Swagger documentation
+- Automated tests for auth and tasks
+- Database indexes for performance
+- Proper relations with cascade deletes
+
+### Frontend Features
+
+- Protected routes with authentication guard
+- Loading and error states
+- Secure token storage in localStorage
+- Automatic token refresh on 401 errors
+- Deduplication of concurrent refresh requests
+- Clean, responsive UI
+- Modal dialogs for creating projects/tasks/members
+
+## Testing
+
+Run the test suite:
+
+```bash
+cd backend
+npm test
+```
+
+Tests cover:
+
+- User registration and validation
+- Login authentication
+- Refresh token flow and rotation
+- Task creation and filtering
+- Authorization checks
+
+## Security Features
+
+1. **Password Security**: Bcrypt hashing with salt rounds
+2. **JWT Tokens**: Short-lived access tokens (15 minutes)
+3. **Refresh Tokens**: Secure rotation on each use, 7-day expiry
+4. **Rate Limiting**: Protection against brute-force attacks (10 requests per 15 min)
+5. **Authorization**: Project member verification before access
+6. **Input Validation**: Zod schemas prevent invalid data
+7. **SQL Injection Protection**: Prisma ORM parameterized queries
+8. **Error Handling**: No sensitive data leaked in error messages
+
+## Database Schema
+
+### Key Tables
+
+- **users** - User accounts with hashed passwords
+- **projects** - Project information
+- **project_members** - Junction table with unique constraint
+- **tasks** - Tasks with status enum and assignments
+- **refresh_tokens** - Refresh token storage with expiry
+
+### Indexes
+
+- `tasks(projectId, status)` - Fast filtered queries
+- `tasks(projectId, createdAt)` - Efficient sorting
+- `project_members(projectId, userId)` - Quick member lookups
+- `users(email)` - Fast authentication
+
+## Key Technical Decisions
+
+### 1. **Refresh Token Rotation**
+
+Implemented refresh token rotation for enhanced security. Each refresh invalidates the old token, preventing token reuse attacks.
+
+### 2. **In-Memory Token Storage (Frontend)**
+
+Using localStorage for simplicity in this assessment. In production, consider:
+
+- HttpOnly cookies for XSS protection
+- Session storage for single-tab security
+- Implement CSRF protection if using cookies
+
+### 3. **Pagination Strategy**
+
+Implemented cursor-based pagination with configurable limits (max 100) to prevent database overload and improve performance.
+
+### 4. **Error Handling Architecture**
+
+Custom `AppError` class with `isOperational` flag distinguishes between expected errors (validation, auth) and unexpected errors (bugs), enabling better error reporting.
+
+### 5. **Validation Layer**
+
+Zod provides type-safe validation with automatic TypeScript inference. Validation middleware returns structured error messages for better UX.
+
+### 6. **Authorization Pattern**
+
+Consistent `checkProjectAccess` helper ensures all task/project operations verify membership before proceeding.
+
+## API Documentation
+
+Full interactive API documentation is available at `http://localhost:3000/api-docs` when the backend is running.
+
+The Swagger UI provides:
+
+- Complete endpoint documentation
+- Request/response schemas
+- Try-it-out functionality
+- Authentication setup
+
+## Available Scripts
+
+### Backend
+
+```bash
+npm start          # Start production server
+npm run dev        # Start development server
+npm test           # Run tests
+npm run prisma:generate   # Generate Prisma client
+npm run prisma:migrate    # Run migrations
+npm run prisma:studio     # Open Prisma Studio
+```
+
+### Frontend
+
+```bash
+npm run dev        # Start development server
+npm run build      # Production build
+npm run preview    # Preview production build
+npm run lint       # Run ESLint
+```
+
+## License
+
+This project was created for the Metcore Digital Technology technical assessment.
+
+## Author
+
+Created as part of the Metcore Digital Technology Senior Full-Stack Engineer Technical Assessment.
+
+---
