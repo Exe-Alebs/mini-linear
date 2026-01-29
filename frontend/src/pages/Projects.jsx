@@ -9,7 +9,7 @@ export default function Projects() {
   const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -19,7 +19,8 @@ export default function Projects() {
   const fetchProjects = async () => {
     try {
       const data = await api.getProjects();
-      setProjects(data);
+      // Handle both paginated response and direct array
+      setProjects(Array.isArray(data) ? data : data?.data || []);
       setError("");
     } catch (err) {
       setError(err.message);
@@ -41,108 +42,221 @@ export default function Projects() {
   };
 
   if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="loading-spinner"></div>
-      </div>
-    );
+    return <div className="loading">Loading projects...</div>;
   }
 
   return (
-    <div className="container">
-      <div className="flex justify-between items-center mb-4">
-        <div>
-          <h1 style={{ margin: 0, fontSize: "28px" }}>Projects</h1>
-          <p className="text-secondary">
-            {projects.length} {projects.length === 1 ? "project" : "projects"}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setShowModal(true)}
-            className="btn btn-primary"
-          >
-            + New Project
-          </button>
-          <button onClick={logout} className="btn btn-secondary">
+    <div style={{ minHeight: "100vh", background: "#f9fafb" }}>
+      {/* Header */}
+      <header
+        style={{
+          borderBottom: "1px solid var(--border)",
+          background: "#ffffff",
+          position: "sticky",
+          top: 0,
+          zIndex: 10,
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1400px",
+            margin: "0 auto",
+            padding: "16px 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <div
+              style={{
+                fontSize: "20px",
+                fontWeight: "700",
+                letterSpacing: "-0.5px",
+              }}
+            >
+              mini<span style={{ color: "var(--accent)" }}>Linear</span>
+            </div>
+            <div
+              style={{
+                height: "20px",
+                width: "1px",
+                background: "var(--border)",
+              }}
+            ></div>
+            <span style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
+              {user?.name || "User"}
+            </span>
+          </div>
+          <button onClick={logout} className="btn btn-ghost">
             Logout
           </button>
         </div>
-      </div>
+      </header>
 
-      {error && <div className="alert alert-error">{error}</div>}
-
-      {projects.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "60px 20px" }}>
-          <p style={{ fontSize: "16px", color: "#666", marginBottom: "16px" }}>
-            No projects yet. Create one to get started!
-          </p>
+      {/* Main Content */}
+      <main
+        style={{ maxWidth: "1400px", margin: "0 auto", padding: "32px 24px" }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: "32px",
+          }}
+        >
+          <div>
+            <h1
+              style={{
+                fontSize: "32px",
+                fontWeight: "600",
+                marginBottom: "6px",
+                letterSpacing: "-0.5px",
+              }}
+            >
+              Projects
+            </h1>
+            <p style={{ color: "var(--text-secondary)", fontSize: "14px" }}>
+              {projects.length} {projects.length === 1 ? "project" : "projects"}
+            </p>
+          </div>
           <button
             onClick={() => setShowModal(true)}
             className="btn btn-primary"
           >
-            Create Your First Project
+            <span style={{ fontSize: "16px", marginRight: "4px" }}>+</span>
+            New Project
           </button>
         </div>
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-            gap: "20px",
-          }}
-        >
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              onClick={() => navigate(`/projects/${project.id}`)}
-              className="card"
-              style={{ cursor: "pointer" }}
-            >
-              <h3 style={{ margin: "0 0 12px 0", fontSize: "18px" }}>
-                {project.name}
-              </h3>
-              <div className="flex gap-4 text-secondary">
-                <span>📋 {project._count?.tasks || 0} tasks</span>
-                <span>👥 {project.members?.length || 0} members</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
+        {error && <div className="error-message">{error}</div>}
+
+        {projects.length === 0 ? (
+          <div className="empty-state">
+            <div
+              style={{
+                fontSize: "48px",
+                marginBottom: "16px",
+                opacity: 0.5,
+              }}
+            >
+              📋
+            </div>
+            <p style={{ marginBottom: "24px", fontSize: "15px" }}>
+              No projects yet. Create your first project to get started!
+            </p>
+            <button
+              onClick={() => setShowModal(true)}
+              className="btn btn-primary"
+            >
+              Create Your First Project
+            </button>
+          </div>
+        ) : (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
+              gap: "20px",
+            }}
+          >
+            {projects.map((project) => (
+              <div
+                key={project.id}
+                onClick={() => navigate(`/projects/${project.id}`)}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-lg)",
+                  padding: "24px",
+                  cursor: "pointer",
+                  transition: "all var(--transition)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = "var(--border-focus)";
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                  e.currentTarget.style.boxShadow = "var(--shadow)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "var(--border)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: "18px",
+                    fontWeight: "600",
+                    marginBottom: "16px",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  {project.name}
+                </h3>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "20px",
+                    fontSize: "13px",
+                    color: "var(--text-secondary)",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <span>📋</span>
+                    {project._count?.tasks || 0} tasks
+                  </span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <span>👥</span>
+                    {project.members?.length || 0} members
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* Create Project Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ margin: "0 0 20px 0" }}>Create New Project</h2>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2>Create New Project</h2>
             <form onSubmit={handleCreateProject}>
               <div className="form-group">
-                <label className="form-label">Project Name</label>
+                <label className="label">Project Name</label>
                 <input
                   type="text"
-                  className="form-input"
-                  placeholder="Enter project name"
+                  className="input"
+                  placeholder="e.g., Website Redesign"
                   value={newProjectName}
                   onChange={(e) => setNewProjectName(e.target.value)}
                   required
                   autoFocus
                 />
               </div>
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ flex: 1 }}
-                >
-                  Create Project
-                </button>
+              <div className="modal-actions">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="btn btn-secondary"
-                  style={{ flex: 1 }}
+                  className="btn"
                 >
                   Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Create Project
                 </button>
               </div>
             </form>

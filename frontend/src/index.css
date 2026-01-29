@@ -1,21 +1,21 @@
 :root {
   /* Backgrounds */
-  --bg-primary: #0d0d0f;
-  --bg-surface: #18181b;
-  --bg-elevated: #1e1e22;
-  --bg-hover: #27272a;
-  --bg-input: #141416;
+  --bg-primary: #ffffff;
+  --bg-surface: #f9fafb;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f3f4f6;
+  --bg-input: #ffffff;
 
   /* Text */
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --text-inverse: #0d0d0f;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --text-inverse: #ffffff;
 
   /* Accent */
   --accent: #7c3aed;
   --accent-hover: #6d28d9;
-  --accent-subtle: rgba(124, 58, 237, 0.15);
+  --accent-subtle: rgba(124, 58, 237, 0.08);
 
   /* Status */
   --status-todo: #3b82f6;
@@ -23,8 +23,8 @@
   --status-done: #22c55e;
 
   /* Borders */
-  --border: #27272a;
-  --border-subtle: #1e1e22;
+  --border: #e5e7eb;
+  --border-subtle: #f3f4f6;
   --border-focus: #7c3aed;
 
   /* Misc */
@@ -48,9 +48,10 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   line-height: 1.5;
-  background-color: var(--bg-primary);
+  background-color: #f9fafb;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -176,7 +177,7 @@ textarea.input {
 }
 
 .select option {
-  background: var(--bg-surface);
+  background: #ffffff;
   color: var(--text-primary);
 }
 
@@ -239,13 +240,15 @@ textarea.input {
 }
 
 .modal {
-  background: var(--bg-surface);
+  background: #ffffff;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 24px;
   width: 100%;
   max-width: 480px;
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .modal h2 {

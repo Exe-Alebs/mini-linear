@@ -29,9 +29,14 @@ export default function ProjectDetail() {
         api.getProjects(),
         api.getTasks(projectId, { status: filter || null }),
       ]);
-      const currentProject = projectsData.find((p) => p.id === projectId);
+      // Handle both paginated response and direct array
+      const projects = Array.isArray(projectsData)
+        ? projectsData
+        : projectsData?.data || [];
+      const currentProject = projects.find((p) => p.id === projectId);
       setProject(currentProject);
-      setTasks(tasksData?.data || []);
+      // Handle both array response and object with data property
+      setTasks(Array.isArray(tasksData) ? tasksData : tasksData?.data || []);
       setError("");
     } catch (err) {
       setError(err.message);
@@ -77,164 +82,309 @@ export default function ProjectDetail() {
     }
   };
 
-  if (loading) return <div style={{ padding: "20px" }}>Loading...</div>;
-  if (!project) return <div style={{ padding: "20px" }}>Project not found</div>;
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case "TODO":
+        return "badge-todo";
+      case "IN_PROGRESS":
+        return "badge-in-progress";
+      case "DONE":
+        return "badge-done";
+      default:
+        return "badge-todo";
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case "TODO":
+        return {
+          background: "rgba(59, 130, 246, 0.1)",
+          color: "#3b82f6",
+          borderColor: "#3b82f6",
+        };
+      case "IN_PROGRESS":
+        return {
+          background: "rgba(245, 158, 11, 0.1)",
+          color: "#f59e0b",
+          borderColor: "#f59e0b",
+        };
+      case "DONE":
+        return {
+          background: "rgba(34, 197, 94, 0.1)",
+          color: "#22c55e",
+          borderColor: "#22c55e",
+        };
+      default:
+        return {
+          background: "rgba(59, 130, 246, 0.1)",
+          color: "#3b82f6",
+          borderColor: "#3b82f6",
+        };
+    }
+  };
+
+  if (loading) return <div className="loading">Loading project...</div>;
+  if (!project) return <div className="loading">Project not found</div>;
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
-      <button
-        onClick={() => navigate("/projects")}
-        style={{ marginBottom: "20px", padding: "8px" }}
-      >
-        ← Back to Projects
-      </button>
-
-      <div
+    <div style={{ minHeight: "100vh", background: "#f9fafb" }}>
+      {/* Header */}
+      <header
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          marginBottom: "20px",
+          borderBottom: "1px solid var(--border)",
+          background: "#ffffff",
+          position: "sticky",
+          top: 0,
+          zIndex: 10,
         }}
       >
-        <div>
-          <h1>{project.name}</h1>
-          <p>{project.members.length} members</p>
-        </div>
-        <div>
-          <button
-            onClick={() => setShowMemberModal(true)}
-            style={{ marginRight: "10px", padding: "10px" }}
-          >
-            Add Member
-          </button>
-          <button
-            onClick={() => setShowTaskModal(true)}
-            style={{ padding: "10px" }}
-          >
-            New Task
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div style={{ color: "red", marginBottom: "10px" }}>{error}</div>
-      )}
-
-      <div style={{ marginBottom: "20px" }}>
-        <label>Filter by status: </label>
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          style={{ padding: "8px" }}
+        <div
+          style={{
+            maxWidth: "1400px",
+            margin: "0 auto",
+            padding: "16px 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
         >
-          <option value="">All</option>
-          <option value="TODO">TODO</option>
-          <option value="IN_PROGRESS">IN PROGRESS</option>
-          <option value="DONE">DONE</option>
-        </select>
-      </div>
-
-      {!tasks || tasks.length === 0 ? (
-        <p>No tasks found. Create one to get started!</p>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-          {tasks.map((task) => (
-            <div
-              key={task.id}
-              style={{
-                border: "1px solid #ddd",
-                padding: "15px",
-                borderRadius: "8px",
-              }}
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <button
+              onClick={() => navigate("/projects")}
+              className="btn btn-ghost"
+              style={{ padding: "6px 12px" }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <div>
-                  <h3>{task.title}</h3>
-                  {task.description && <p>{task.description}</p>}
-                  <p style={{ fontSize: "14px", color: "#666" }}>
-                    Created by: {task.createdBy.name}
-                    {task.assignedTo &&
-                      ` • Assigned to: ${task.assignedTo.name}`}
-                  </p>
-                </div>
-                <div>
+              ← Back
+            </button>
+            <div
+              style={{
+                height: "20px",
+                width: "1px",
+                background: "var(--border)",
+              }}
+            ></div>
+            <div>
+              <div style={{ fontSize: "16px", fontWeight: "600" }}>
+                {project.name}
+              </div>
+              <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+                {project.members.length} members
+              </div>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button onClick={() => setShowMemberModal(true)} className="btn">
+              👥 Add Member
+            </button>
+            <button
+              onClick={() => setShowTaskModal(true)}
+              className="btn btn-primary"
+            >
+              <span style={{ fontSize: "16px" }}>+</span> New Task
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main
+        style={{ maxWidth: "1400px", margin: "0 auto", padding: "32px 24px" }}
+      >
+        {error && <div className="error-message">{error}</div>}
+
+        {/* Filter Bar */}
+        <div
+          style={{
+            display: "flex",
+            gap: "8px",
+            marginBottom: "24px",
+            padding: "12px",
+            background: "#ffffff",
+            border: "1px solid var(--border)",
+            borderRadius: "var(--radius-lg)",
+          }}
+        >
+          <button
+            onClick={() => setFilter("")}
+            className={`btn ${!filter ? "btn-primary" : "btn-ghost"}`}
+            style={{ fontSize: "13px" }}
+          >
+            All
+          </button>
+          <button
+            onClick={() => setFilter("TODO")}
+            className={`btn ${filter === "TODO" ? "btn-primary" : "btn-ghost"}`}
+            style={{ fontSize: "13px" }}
+          >
+            To Do
+          </button>
+          <button
+            onClick={() => setFilter("IN_PROGRESS")}
+            className={`btn ${filter === "IN_PROGRESS" ? "btn-primary" : "btn-ghost"}`}
+            style={{ fontSize: "13px" }}
+          >
+            In Progress
+          </button>
+          <button
+            onClick={() => setFilter("DONE")}
+            className={`btn ${filter === "DONE" ? "btn-primary" : "btn-ghost"}`}
+            style={{ fontSize: "13px" }}
+          >
+            Done
+          </button>
+        </div>
+
+        {/* Tasks List */}
+        {!tasks || tasks.length === 0 ? (
+          <div className="empty-state">
+            <div
+              style={{ fontSize: "48px", marginBottom: "16px", opacity: 0.5 }}
+            >
+              ✓
+            </div>
+            <p style={{ marginBottom: "24px", fontSize: "15px" }}>
+              No tasks found. Create one to get started!
+            </p>
+            <button
+              onClick={() => setShowTaskModal(true)}
+              className="btn btn-primary"
+            >
+              Create Your First Task
+            </button>
+          </div>
+        ) : (
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+          >
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid var(--border)",
+                  borderRadius: "var(--radius-lg)",
+                  padding: "20px",
+                  transition: "all var(--transition)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = "var(--border-focus)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "var(--border)";
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: "16px",
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <h3
+                      style={{
+                        fontSize: "16px",
+                        fontWeight: "600",
+                        marginBottom: "8px",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      {task.title}
+                    </h3>
+                    {task.description && (
+                      <p
+                        style={{
+                          fontSize: "14px",
+                          color: "var(--text-secondary)",
+                          marginBottom: "12px",
+                          lineHeight: "1.6",
+                        }}
+                      >
+                        {task.description}
+                      </p>
+                    )}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "16px",
+                        fontSize: "13px",
+                        color: "var(--text-muted)",
+                      }}
+                    >
+                      <span>Created by {task.createdBy.name}</span>
+                      {task.assignedTo && (
+                        <>
+                          <span>•</span>
+                          <span>Assigned to {task.assignedTo.name}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
                   <select
                     value={task.status}
                     onChange={(e) =>
                       handleStatusChange(task.id, e.target.value)
                     }
-                    style={{ padding: "8px" }}
+                    className="select"
+                    style={{
+                      minWidth: "140px",
+                      fontWeight: "600",
+                      ...getStatusColor(task.status),
+                    }}
                   >
-                    <option value="TODO">TODO</option>
-                    <option value="IN_PROGRESS">IN PROGRESS</option>
-                    <option value="DONE">DONE</option>
+                    <option value="TODO">To Do</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="DONE">Done</option>
                   </select>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </main>
 
+      {/* Task Modal */}
       {showTaskModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "white",
-              padding: "30px",
-              borderRadius: "8px",
-              width: "500px",
-            }}
-          >
+        <div className="modal-overlay" onClick={() => setShowTaskModal(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>Create New Task</h2>
             <form onSubmit={handleCreateTask}>
-              <div style={{ marginBottom: "15px" }}>
-                <label>Title:</label>
+              <div className="form-group">
+                <label className="label">Title</label>
                 <input
                   type="text"
+                  className="input"
+                  placeholder="e.g., Design landing page"
                   value={newTask.title}
                   onChange={(e) =>
                     setNewTask({ ...newTask, title: e.target.value })
                   }
                   required
-                  style={{ width: "100%", padding: "8px", marginTop: "5px" }}
+                  autoFocus
                 />
               </div>
-              <div style={{ marginBottom: "15px" }}>
-                <label>Description:</label>
+              <div className="form-group">
+                <label className="label">Description</label>
                 <textarea
+                  className="input"
+                  placeholder="Add more details..."
                   value={newTask.description}
                   onChange={(e) =>
                     setNewTask({ ...newTask, description: e.target.value })
                   }
-                  style={{
-                    width: "100%",
-                    padding: "8px",
-                    marginTop: "5px",
-                    minHeight: "100px",
-                  }}
+                  style={{ minHeight: "100px" }}
                 />
               </div>
-              <div style={{ marginBottom: "15px" }}>
-                <label>Assign to:</label>
+              <div className="form-group">
+                <label className="label">Assign to</label>
                 <select
+                  className="select"
                   value={newTask.assignedToId}
                   onChange={(e) =>
                     setNewTask({ ...newTask, assignedToId: e.target.value })
                   }
-                  style={{ width: "100%", padding: "8px", marginTop: "5px" }}
                 >
                   <option value="">Unassigned</option>
                   {project.members.map((member) => (
@@ -244,16 +394,16 @@ export default function ProjectDetail() {
                   ))}
                 </select>
               </div>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <button type="submit" style={{ flex: 1, padding: "10px" }}>
-                  Create
-                </button>
+              <div className="modal-actions">
                 <button
                   type="button"
                   onClick={() => setShowTaskModal(false)}
-                  style={{ flex: 1, padding: "10px" }}
+                  className="btn"
                 >
                   Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Create Task
                 </button>
               </div>
             </form>
@@ -261,48 +411,37 @@ export default function ProjectDetail() {
         </div>
       )}
 
+      {/* Member Modal */}
       {showMemberModal && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          className="modal-overlay"
+          onClick={() => setShowMemberModal(false)}
         >
-          <div
-            style={{
-              backgroundColor: "white",
-              padding: "30px",
-              borderRadius: "8px",
-              width: "400px",
-            }}
-          >
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>Add Project Member</h2>
             <form onSubmit={handleAddMember}>
-              <input
-                type="email"
-                placeholder="Member email"
-                value={memberEmail}
-                onChange={(e) => setMemberEmail(e.target.value)}
-                required
-                style={{ width: "100%", padding: "10px", marginBottom: "15px" }}
-              />
-              <div style={{ display: "flex", gap: "10px" }}>
-                <button type="submit" style={{ flex: 1, padding: "10px" }}>
-                  Add
-                </button>
+              <div className="form-group">
+                <label className="label">Email address</label>
+                <input
+                  type="email"
+                  className="input"
+                  placeholder="colleague@example.com"
+                  value={memberEmail}
+                  onChange={(e) => setMemberEmail(e.target.value)}
+                  required
+                  autoFocus
+                />
+              </div>
+              <div className="modal-actions">
                 <button
                   type="button"
                   onClick={() => setShowMemberModal(false)}
-                  style={{ flex: 1, padding: "10px" }}
+                  className="btn"
                 >
                   Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Add Member
                 </button>
               </div>
             </form>
