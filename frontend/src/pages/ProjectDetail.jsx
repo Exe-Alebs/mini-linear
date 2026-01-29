@@ -187,13 +187,11 @@ export default function ProjectDetail() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main
         style={{ maxWidth: "1400px", margin: "0 auto", padding: "32px 24px" }}
       >
         {error && <div className="error-message">{error}</div>}
 
-        {/* Filter Bar */}
         <div
           style={{
             display: "flex",
