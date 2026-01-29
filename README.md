@@ -316,6 +316,6 @@ This project was created for the Metcore Digital Technology technical assessment
 
 ## Author
 
-Created as part of the Metcore Digital Technology Senior Full-Stack Engineer Technical Assessment.
+Alebiosu Gbolahan Daniel.
 
 ---
